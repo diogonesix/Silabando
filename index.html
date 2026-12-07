@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Silabando - Portal de Alfabetização</title>
     
     <!-- Tailwind CSS -->
@@ -80,7 +80,7 @@
                     </select>
                 </div>
 
-                <a href="silabas.html" onclick="validateNavigation(event, 'silabas.html')" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-orange-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="silabas.html" onclick="validateNavigation(event)" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-orange-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -105,7 +105,7 @@
                     </select>
                 </div>
 
-                <a href="letra-inicial.html" onclick="validateNavigation(event, 'letra-inicial.html')" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-indigo-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="letra-inicial.html" onclick="validateNavigation(event)" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-indigo-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -130,7 +130,7 @@
                     </select>
                 </div>
 
-                <a href="frases.html" onclick="validateNavigation(event, 'frases.html')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-emerald-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="frases.html" onclick="validateNavigation(event)" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-emerald-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -155,7 +155,7 @@
                     </select>
                 </div>
 
-                <a href="quadro-silabas.html" onclick="validateNavigation(event, 'quadro-silabas.html')" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-sky-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                <a href="quadro-silabas.html" onclick="validateNavigation(event)" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-sky-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
                     Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
@@ -201,10 +201,10 @@
 
         function savePlayerProfile() {
             const nameInput = document.getElementById('global-player-name').value.trim();
-            const silabasTarget = parseInt(document.getElementById('silabas-target-select').value);
-            const letraTarget = parseInt(document.getElementById('letra-target-select').value);
-            const frasesTarget = parseInt(document.getElementById('frases-target-select').value);
-            const quadroTarget = parseInt(document.getElementById('quadro-target-select').value);
+            const silabasTarget = parseInt(document.getElementById('silabas-target-select').value, 10);
+            const letraTarget = parseInt(document.getElementById('letra-target-select').value, 10);
+            const frasesTarget = parseInt(document.getElementById('frases-target-select').value, 10);
+            const quadroTarget = parseInt(document.getElementById('quadro-target-select').value, 10);
             
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
@@ -220,7 +220,7 @@
             }
         }
 
-        function validateNavigation(event, targetUrl) {
+        function validateNavigation(event) {
             const nameInput = document.getElementById('global-player-name');
             if (!nameInput.value.trim()) {
                 event.preventDefault();
