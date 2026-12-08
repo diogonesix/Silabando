@@ -280,6 +280,7 @@
             targetScore: 5,
             currentScore: 0,
             currentWord: '',
+            wordQueue: [],
             emoji: '🧩',
             targetSyllables: [],
             bankSyllables: [],
@@ -436,13 +437,31 @@
             input.value = '';
         }
 
+        function shuffleArray(list) {
+            const arr = [...list];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getNextWordFromQueue() {
+            if (state.wordQueue.length === 0) {
+                state.wordQueue = shuffleArray(Object.keys(DICTIONARY));
+                if (state.currentWord && state.wordQueue.length > 1) {
+                    const nextIdx = state.wordQueue.length - 1;
+                    if (state.wordQueue[nextIdx] === state.currentWord) {
+                        [state.wordQueue[0], state.wordQueue[nextIdx]] = [state.wordQueue[nextIdx], state.wordQueue[0]];
+                    }
+                }
+            }
+            return state.wordQueue.pop();
+        }
+
         function loadRandomWord() {
             clearInterval(countdownInterval);
-            const words = Object.keys(DICTIONARY);
-            let nextWord = words[Math.floor(Math.random() * words.length)];
-            if (nextWord === state.currentWord && words.length > 1) {
-                while (nextWord === state.currentWord) nextWord = words[Math.floor(Math.random() * words.length)];
-            }
+            const nextWord = getNextWordFromQueue();
             loadWord(nextWord);
         }
 
@@ -479,7 +498,7 @@
                 }
             }
             
-            state.bankSyllables = pieces.sort(() => Math.random() - 0.5);
+            state.bankSyllables = shuffleArray(pieces);
             state.slots = new Array(syllables.length).fill(null);
             
             state.isSuccess = false;
