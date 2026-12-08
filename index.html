@@ -58,10 +58,10 @@
             <p class="text-gray-500 font-medium text-sm sm:text-base">Selecione um dos módulos abaixo para iniciar os exercícios.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="flex flex-wrap justify-center gap-5">
             
             <!-- MÓDULO 1: MONTAR PALAVRAS -->
-            <div class="group bg-white rounded-[2rem] p-5 border-4 border-orange-200 hover:border-orange-400 shadow-xl shadow-orange-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
+            <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-sm group bg-white rounded-[2rem] p-5 border-4 border-orange-200 hover:border-orange-400 shadow-xl shadow-orange-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
                 <div class="w-20 h-20 bg-orange-100 rounded-3xl flex items-center justify-center text-4xl mb-3 group-hover:scale-110 transition-transform animate-float" aria-hidden="true">
                     🧩
                 </div>
@@ -86,7 +86,7 @@
             </div>
 
             <!-- MÓDULO 2: LETRA INICIAL -->
-            <div class="group bg-white rounded-[2rem] p-5 border-4 border-indigo-200 hover:border-indigo-400 shadow-xl shadow-indigo-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
+            <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-sm group bg-white rounded-[2rem] p-5 border-4 border-indigo-200 hover:border-indigo-400 shadow-xl shadow-indigo-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
                 <div class="w-20 h-20 bg-indigo-100 rounded-3xl flex items-center justify-center text-4xl mb-3 group-hover:scale-110 transition-transform animate-float" style="animation-delay: 0.3s;" aria-hidden="true">
                     🔤
                 </div>
@@ -110,8 +110,33 @@
                 </a>
             </div>
 
-            <!-- MÓDULO 3: FORMAR FRASES -->
-            <div class="group bg-white rounded-[2rem] p-5 border-4 border-emerald-200 hover:border-emerald-400 shadow-xl shadow-emerald-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
+            <!-- MÓDULO 3: COMPLETAR LETRAS -->
+            <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-sm group bg-white rounded-[2rem] p-5 border-4 border-purple-200 hover:border-purple-400 shadow-xl shadow-purple-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
+                <div class="w-20 h-20 bg-purple-100 rounded-3xl flex items-center justify-center text-4xl mb-3 group-hover:scale-110 transition-transform animate-float" style="animation-delay: 0.45s;" aria-hidden="true">
+                    🔡
+                </div>
+                <h3 class="text-lg font-extrabold text-gray-800 mb-1.5">Completar Letras</h3>
+                <p class="text-gray-500 text-xs font-medium mb-4 flex-grow">
+                    Preencha as letras ocultas de cada palavra escolhendo entre vogais, consoantes ou modo misto.
+                </p>
+
+                <div class="w-full mb-3">
+                    <label for="completar-target-select" class="block text-[10px] font-extrabold text-gray-400 mb-1 uppercase tracking-wider">Meta (Foguete)</label>
+                    <select id="completar-target-select" onchange="savePlayerProfile()" class="w-full bg-purple-50/60 border-2 border-purple-200 rounded-xl px-2 py-1.5 text-xs font-extrabold text-center text-purple-700 focus:border-purple-400 outline-none transition-all cursor-pointer">
+                        <option value="5">5 Acertos</option>
+                        <option value="10" selected>10 Acertos</option>
+                        <option value="15">15 Acertos</option>
+                        <option value="20">20 Acertos</option>
+                    </select>
+                </div>
+
+                <a href="completar-letras.html" onclick="validateNavigation(event)" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-2.5 rounded-xl shadow-md shadow-purple-200 transition-colors flex items-center justify-center gap-1.5 text-sm">
+                    Praticar <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <!-- MÓDULO 4: FORMAR FRASES -->
+            <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-sm group bg-white rounded-[2rem] p-5 border-4 border-emerald-200 hover:border-emerald-400 shadow-xl shadow-emerald-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
                 <div class="w-20 h-20 bg-emerald-100 rounded-3xl flex items-center justify-center text-4xl mb-3 group-hover:scale-110 transition-transform animate-float" style="animation-delay: 0.6s;" aria-hidden="true">
                     📝
                 </div>
@@ -135,8 +160,8 @@
                 </a>
             </div>
 
-            <!-- MÓDULO 4: QUADRO DE PALAVRAS -->
-            <div class="group bg-white rounded-[2rem] p-5 border-4 border-sky-200 hover:border-sky-400 shadow-xl shadow-sky-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
+            <!-- MÓDULO 5: QUADRO DE PALAVRAS -->
+            <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-sm group bg-white rounded-[2rem] p-5 border-4 border-sky-200 hover:border-sky-400 shadow-xl shadow-sky-100/50 transition-all hover:-translate-y-1.5 flex flex-col items-center text-center relative overflow-hidden">
                 <div class="w-20 h-20 bg-sky-100 rounded-3xl flex items-center justify-center text-4xl mb-3 group-hover:scale-110 transition-transform animate-float" style="animation-delay: 0.9s;" aria-hidden="true">
                     📋
                 </div>
@@ -187,6 +212,9 @@
                     if (data.letraInicialTarget) {
                         document.getElementById('letra-target-select').value = data.letraInicialTarget;
                     }
+                    if (data.completarLetrasTarget) {
+                        document.getElementById('completar-target-select').value = data.completarLetrasTarget;
+                    }
                     if (data.frasesTarget) {
                         document.getElementById('frases-target-select').value = data.frasesTarget;
                     }
@@ -203,15 +231,17 @@
             const nameInput = document.getElementById('global-player-name').value.trim();
             const silabasTarget = parseInt(document.getElementById('silabas-target-select').value, 10);
             const letraTarget = parseInt(document.getElementById('letra-target-select').value, 10);
+            const completarTarget = parseInt(document.getElementById('completar-target-select').value, 10);
             const frasesTarget = parseInt(document.getElementById('frases-target-select').value, 10);
             const quadroTarget = parseInt(document.getElementById('quadro-target-select').value, 10);
             
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                const data = saved ? JSON.parse(saved) : { silabasScore: 0, letraInicialScore: 0, frasesScore: 0, quadroScore: 0 };
+                const data = saved ? JSON.parse(saved) : { silabasScore: 0, letraInicialScore: 0, completarLetrasScore: 0, frasesScore: 0, quadroScore: 0 };
                 data.name = nameInput;
                 data.silabasTarget = silabasTarget;
                 data.letraInicialTarget = letraTarget;
+                data.completarLetrasTarget = completarTarget;
                 data.frasesTarget = frasesTarget;
                 data.quadroTarget = quadroTarget;
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
