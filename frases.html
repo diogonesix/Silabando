@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Silabando - Formar Frases</title>
     
     <!-- Tailwind CSS -->
@@ -179,7 +179,7 @@
                 Progresso (<span id="rocket-target-mobile">5</span>)
             </div>
             <div class="w-full h-4 bg-emerald-100/50 rounded-full border-2 border-dashed border-emerald-200 absolute left-0 top-1/2 -translate-y-1/2 ml-16 mr-4"></div>
-            <div id="rocket-mobile" class="z-20 transition-all duration-1000 ease-out absolute left-16 top-1/2 -translate-y-1/2 rotate-90 scale-50" style="transform: translateY(-50%) rotate(90deg) translateX(0px);">
+            <div id="rocket-mobile" class="z-20 transition-all duration-1000 ease-out absolute left-16 top-1/2 -translate-y-1/2 rotate-90 scale-50" style="transform: translateX(0px) translateY(-50%) rotate(90deg);">
                 <svg width="80" height="120" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl" aria-hidden="true">
                     <path d="M 40 110 Q 50 150 60 110 Q 55 120 50 140 Q 45 120 40 110" fill="#34d399" class="animate-pulse" />
                     <path d="M 45 110 Q 50 135 55 110 Q 52 115 50 130 Q 48 115 45 110" fill="#fef08a" class="animate-pulse" />
@@ -203,7 +203,8 @@
         const DEFAULT_TARGET = 5;
         const AUDIO_LIMIT = 3;
         let countdownInterval;
-        let lastMoveTimestamp = 0; // Trava contra cliques/toques duplos acidentais
+        let lastMoveTimestamp = 0;
+        let sharedAudioCtx = null;
 
         // --- BANCO DE FRASES E CENAS ---
         const SENTENCES_DB = [
@@ -259,7 +260,7 @@
                 }
 
                 state.playerName = data.name.trim();
-                state.targetScore = parseInt(data.frasesTarget) || DEFAULT_TARGET;
+                state.targetScore = parseInt(data.frasesTarget, 10) || DEFAULT_TARGET;
                 state.currentScore = typeof data.frasesScore === 'number' ? data.frasesScore : 0;
 
                 if (state.currentScore >= state.targetScore) {
@@ -306,19 +307,21 @@
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return;
-                const ctx = new AudioContextClass();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
+                if (!sharedAudioCtx) sharedAudioCtx = new AudioContextClass();
+                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
+                const osc = sharedAudioCtx.createOscillator();
+                const gain = sharedAudioCtx.createGain();
                 
                 osc.type = type;
-                osc.frequency.setValueAtTime(freq, ctx.currentTime);
-                gain.gain.setValueAtTime(vol, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+                osc.frequency.setValueAtTime(freq, sharedAudioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, sharedAudioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, sharedAudioCtx.currentTime + duration);
                 
                 osc.connect(gain);
-                gain.connect(ctx.destination);
+                gain.connect(sharedAudioCtx.destination);
                 osc.start();
-                osc.stop(ctx.currentTime + duration);
+                osc.stop(sharedAudioCtx.currentTime + duration);
             } catch (e) {}
         };
 
@@ -436,19 +439,16 @@
         function moveBankToSlot(piece, targetIndex = null) {
             if (!piece || state.isSuccess || state.isCooldown || state.showCorrect) return;
             
-            // Bloqueio contra disparos duplos simultâneos (toque + clique)
             const now = Date.now();
             if (now - lastMoveTimestamp < 250) return;
             lastMoveTimestamp = now;
 
-            // Garante que a peça ainda existe no banco e não foi alocada
             const bankIndex = state.bankWords.findIndex(p => p.id === piece.id);
             if (bankIndex === -1) return;
             if (state.slots.some(s => s && s.id === piece.id)) return;
 
             handlePieceInteract(piece, document.querySelector(`[data-id="${piece.id}"]`));
             
-            // Remove estritamente a peça do banco
             state.bankWords.splice(bankIndex, 1);
 
             if (targetIndex !== null && state.slots[targetIndex] === null) {
@@ -595,7 +595,7 @@
             
             const maxTranslateX = window.innerWidth * 0.6;
             const translateX = (pct / 100) * maxTranslateX;
-            document.getElementById('rocket-mobile').style.transform = `translateY(-50%) rotate(90deg) translateX(${translateX}px)`;
+            document.getElementById('rocket-mobile').style.transform = `translateX(${translateX}px) translateY(-50%) rotate(90deg)`;
         }
 
         function renderBankMessage(msg, isWin) {
@@ -686,7 +686,7 @@
         function attachDragEvents() {
             document.querySelectorAll('.slot').forEach(slot => {
                 const action = () => {
-                    const index = parseInt(slot.dataset.index);
+                    const index = parseInt(slot.dataset.index, 10);
                     if (state.slots[index]) moveSlotToBank(index);
                 };
                 slot.onclick = action;
@@ -695,7 +695,7 @@
                 slot.ondragover = e => e.preventDefault();
                 slot.ondrop = (e) => {
                     e.preventDefault();
-                    const index = parseInt(slot.dataset.index);
+                    const index = parseInt(slot.dataset.index, 10);
                     if (state.slots[index] !== null || state.isSuccess || state.isCooldown) return;
                     if (dragSource === 'bank') {
                         moveBankToSlot(draggedPiece, index);
@@ -713,10 +713,14 @@
                 pieceEl.ondragstart = (e) => {
                     if (state.isCooldown || state.isSuccess || state.showCorrect) { e.preventDefault(); return; }
                     const slotDiv = pieceEl.parentElement;
-                    const index = parseInt(slotDiv.dataset.index);
+                    const index = parseInt(slotDiv.dataset.index, 10);
                     draggedPiece = state.slots[index];
                     dragSource = { type: 'slot', index };
                     handlePieceInteract(draggedPiece, pieceEl);
+                };
+                pieceEl.ondragend = () => {
+                    draggedPiece = null;
+                    dragSource = null;
                 };
             });
 
@@ -746,6 +750,10 @@
                     draggedPiece = state.bankWords.find(p => p.id === id);
                     dragSource = 'bank';
                     handlePieceInteract(draggedPiece, pieceEl);
+                };
+                pieceEl.ondragend = () => {
+                    draggedPiece = null;
+                    dragSource = null;
                 };
             });
         }

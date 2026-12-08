@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Silabando - Letra Inicial</title>
     
     <!-- Tailwind CSS -->
@@ -178,7 +178,7 @@
                 Progresso (<span id="rocket-target-mobile">10</span>)
             </div>
             <div class="w-full h-4 bg-indigo-100/50 rounded-full border-2 border-dashed border-indigo-200 absolute left-0 top-1/2 -translate-y-1/2 ml-16 mr-4"></div>
-            <div id="rocket-mobile" class="z-20 transition-all duration-1000 ease-out absolute left-16 top-1/2 -translate-y-1/2 rotate-90 scale-50" style="transform: translateY(-50%) rotate(90deg) translateX(0px);">
+            <div id="rocket-mobile" class="z-20 transition-all duration-1000 ease-out absolute left-16 top-1/2 -translate-y-1/2 rotate-90 scale-50" style="transform: translateX(0px) translateY(-50%) rotate(90deg);">
                 <svg width="80" height="120" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl" aria-hidden="true">
                     <path d="M 40 110 Q 50 150 60 110 Q 55 120 50 140 Q 45 120 40 110" fill="#818cf8" class="animate-pulse" />
                     <path d="M 45 110 Q 50 135 55 110 Q 52 115 50 130 Q 48 115 45 110" fill="#fef08a" class="animate-pulse" />
@@ -201,6 +201,7 @@
         const STORAGE_KEY = 'silabando_state';
         const DEFAULT_TARGET = 10;
         let countdownInterval;
+        let sharedAudioCtx = null;
 
         // --- BANCO DE PALAVRAS E ILUSTRAÇÕES ---
         const WORDS_DB = [
@@ -291,7 +292,7 @@
                 }
 
                 state.playerName = data.name.trim();
-                state.targetScore = parseInt(data.letraInicialTarget) || DEFAULT_TARGET;
+                state.targetScore = parseInt(data.letraInicialTarget, 10) || DEFAULT_TARGET;
                 state.currentScore = typeof data.letraInicialScore === 'number' ? data.letraInicialScore : 0;
 
                 if (state.currentScore >= state.targetScore) {
@@ -339,19 +340,21 @@
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return;
-                const ctx = new AudioContextClass();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
+                if (!sharedAudioCtx) sharedAudioCtx = new AudioContextClass();
+                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
+                const osc = sharedAudioCtx.createOscillator();
+                const gain = sharedAudioCtx.createGain();
                 
                 osc.type = type;
-                osc.frequency.setValueAtTime(freq, ctx.currentTime);
-                gain.gain.setValueAtTime(vol, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+                osc.frequency.setValueAtTime(freq, sharedAudioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, sharedAudioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, sharedAudioCtx.currentTime + duration);
                 
                 osc.connect(gain);
-                gain.connect(ctx.destination);
+                gain.connect(sharedAudioCtx.destination);
                 osc.start();
-                osc.stop(ctx.currentTime + duration);
+                osc.stop(sharedAudioCtx.currentTime + duration);
             } catch (e) {}
         };
 
@@ -553,6 +556,7 @@
                 if (draggedLetter && !state.isRoundOver) {
                     selectLetter(draggedLetter);
                 }
+                draggedLetter = null;
             });
         }
 
@@ -567,7 +571,7 @@
             
             const maxTranslateX = window.innerWidth * 0.6;
             const translateX = (pct / 100) * maxTranslateX;
-            document.getElementById('rocket-mobile').style.transform = `translateY(-50%) rotate(90deg) translateX(${translateX}px)`;
+            document.getElementById('rocket-mobile').style.transform = `translateX(${translateX}px) translateY(-50%) rotate(90deg)`;
         }
 
         function render() {
@@ -626,6 +630,9 @@
                 document.querySelectorAll('.letter-option').forEach(btn => {
                     btn.addEventListener('dragstart', () => {
                         draggedLetter = btn.dataset.letter;
+                    });
+                    btn.addEventListener('dragend', () => {
+                        draggedLetter = null;
                     });
                 });
             }
